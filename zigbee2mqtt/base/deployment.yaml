@@ -82,7 +82,7 @@ spec:
           limits:
             memory: "1024Mi"
             cpu: "500m"
-            squat.ai/zigbee: 1
+            devic.es/zigbee: 1
         volumeMounts:
           - name: zigbee2mqtt-data
             mountPath: /data
