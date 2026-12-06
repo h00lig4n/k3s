@@ -4,7 +4,7 @@ metadata:
   name: generic-device-plugin
   namespace: kube-system
   labels:
-    app.kubernetes.io/name: generic-device-plugin
+    app.kubernetes.io/name: generic-device-plugin:0ae0011
 spec:
   selector:
     matchLabels:
