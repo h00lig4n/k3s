@@ -4,7 +4,7 @@ metadata:
   name: generic-device-plugin
   namespace: kube-system
   labels:
-    app.kubernetes.io/name: generic-device-plugin:0ae0011
+    app.kubernetes.io/name: generic-device-plugin
 spec:
   selector:
     matchLabels:
@@ -32,7 +32,7 @@ spec:
       - operator: "Exists"
         effect: "NoSchedule"
       containers:
-      - image: squat/generic-device-plugin
+      - image: squat/generic-device-plugin:0ae0011
         args:
         - --device
         - |
