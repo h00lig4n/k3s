@@ -44,7 +44,7 @@ spec:
           limits:
             cpu: "1"
             memory: 512Mi
-            squat.ai/zwave: 1
+            devic.es/zwave: 1
           requests:
             cpu: "1"
             memory: 400Mi 
