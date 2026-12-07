@@ -5,8 +5,6 @@ metadata:
     app: hass
     app.kubernetes.io/name: hass
   name: hass
-  annotations:
-    metallb.universe.tf/loadBalancerIPs: 192.168.30.51
 spec:
   selector:
     app: hass
@@ -18,4 +16,4 @@ spec:
   - name: sonos
     port: 1400
     targetPort: 1400
-  type: LoadBalancer
+  type: ClusterIP
