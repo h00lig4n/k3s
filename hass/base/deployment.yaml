@@ -74,11 +74,11 @@ spec:
             memory: "2048Mi"
             cpu: "1000m"
         securityContext:
-          capabilities:
-            add:
-              - NET_ADMIN
-              - NET_RAW
-              - NET_BROADCAST
+#          capabilities:
+#            add:
+#              - NET_ADMIN
+#              - NET_RAW
+#              - NET_BROADCAST
 #        readinessProbe:
 #          exec:
 #            command:
