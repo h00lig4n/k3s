@@ -2,11 +2,9 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: matter-pvc
-  app.kubernetes.io/name: matter
   namespace: hass
   labels:
     app: matter
-    app.kubernetes.io/name: matter
   annotations:
     argocd.argoproj.io/sync-options: Delete=false
 spec:
