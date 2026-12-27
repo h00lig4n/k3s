@@ -70,10 +70,9 @@ spec:
         resources:
           requests:
             memory: "64Mi"
-            cpu: "250m"
+            cpu: "50m"
           limits:
             memory: "768Mi"
-            cpu: "2000m"
       restartPolicy: Always
       terminationGracePeriodSeconds: 30
       nodeSelector:
