@@ -72,7 +72,7 @@ spec:
             memory: "64Mi"
             cpu: "250m"
           limits:
-            memory: "2048Mi"
+            memory: "768Mi"
             cpu: "2000m"
       restartPolicy: Always
       terminationGracePeriodSeconds: 30
