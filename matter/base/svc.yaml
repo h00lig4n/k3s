@@ -9,7 +9,8 @@ spec:
   selector:
     app.kubernetes.io/name: matter
   ports:
-  - name: matter
-    port: 6052
-    targetPort: 6052
+  - name: websocket
+    port: 5580
+    targetPort: websocket
+    protocol: TCP
   type: ClusterIP
