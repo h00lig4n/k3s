@@ -6,6 +6,7 @@ metadata:
   namespace: hass
   labels:
     app: matter
+    app.kubernetes.io/name: matter
   annotations:
     argocd.argoproj.io/sync-options: Delete=false
 spec:
