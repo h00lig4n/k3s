@@ -10,52 +10,117 @@ data:
     #!/bin/sh
     set -e
 
-    apk add --no-cache openssh coreutils
+    apk add --no-cache openssh coreutils openssl
 
-    mkdir -p /exports/tls-certificate
+    SOURCE="/certs"
+    DEST="/exports/tls-certificate"
+    INTERVAL=3600
+    RETRY_INTERVAL=300
+
+    umask 077
+
+    log() {
+      echo "$(date -Iseconds) $*"
+    }
+
+    update_certs() {
+      # Copy certificates to temporary files
+      cp -L "$SOURCE/tls.crt" "$DEST/tls.crt.tmp" || return 1
+      cp -L "$SOURCE/tls.key" "$DEST/tls.key.tmp" || return 1
+
+      # Validate certificate and private key
+      openssl x509 -in "$DEST/tls.crt.tmp" \
+        -noout -checkend 0 || return 1
+
+      openssl pkey -in "$DEST/tls.key.tmp" \
+        -noout -check || return 1
+
+      # Verify certificate and private key match
+      CERT_PUB=$(openssl x509 -in "$DEST/tls.crt.tmp" \
+        -pubkey -noout) || return 1
+
+      KEY_PUB=$(openssl pkey -in "$DEST/tls.key.tmp" \
+        -pubout) || return 1
+
+      if [ "$CERT_PUB" != "$KEY_PUB" ]; then
+        log "ERROR: Certificate and private key do not match."
+        return 1
+      fi
+
+      # Build combined PEM for EdgeRouter
+      cat "$DEST/tls.crt.tmp" "$DEST/tls.key.tmp" \
+        > "$DEST/server.pem.tmp" || return 1
+
+      # Set permissions before publishing
+      chmod 644 "$DEST/tls.crt.tmp" || return 1
+      chmod 600 "$DEST/tls.key.tmp" || return 1
+      chmod 600 "$DEST/server.pem.tmp" || return 1
+
+      # Atomically replace individual files
+      mv -f "$DEST/tls.crt.tmp" "$DEST/tls.crt" || return 1
+      mv -f "$DEST/tls.key.tmp" "$DEST/tls.key" || return 1
+      mv -f "$DEST/server.pem.tmp" "$DEST/server.pem" || return 1
+
+      log "Certificates successfully updated on NFS."
+    }
+
+    sync_edgerouter() {
+      if [ -z "$EDGE_USER" ] || [ -z "$EDGE_HOST" ]; then
+        log "WARNING: EdgeRouter configuration missing. Skipping SSH sync."
+        return 0
+      fi
+
+      NEWSUM=$(sha256sum "$DEST/server.pem") || return 1
+      NEWSUM=${NEWSUM%% *}
+
+      OLDSUM=""
+      if [ -f "$DEST/.server.pem.sha256" ]; then
+        OLDSUM=$(cat "$DEST/.server.pem.sha256") || return 1
+      fi
+
+      if [ "$NEWSUM" = "$OLDSUM" ]; then
+        log "EdgeRouter certificate unchanged."
+        return 0
+      fi
+
+      log "Certificate changed. Syncing to EdgeRouter..."
+
+      ssh -i /root/.ssh/id_ed25519 \
+        -o StrictHostKeyChecking=no \
+        -o BatchMode=yes \
+        -o ConnectTimeout=15 \
+        -o ServerAliveInterval=15 \
+        -o ServerAliveCountMax=3 \
+        "$EDGE_USER@$EDGE_HOST" \
+        'umask 077 &&
+         tmp=$(mktemp /tmp/server.pem.XXXXXX) &&
+         cat > "$tmp" &&
+         sudo -n mv "$tmp" /config/auth/certificates/server.pem &&
+         sudo -n chmod 600 /config/auth/certificates/server.pem' \
+        < "$DEST/server.pem" || return 1
+
+      echo "$NEWSUM" > "$DEST/.server.pem.sha256" || return 1
+
+      log "EdgeRouter certificate successfully updated."
+    }
+
+    log "Starting cert-writer..."
 
     while true; do
-      echo "cert-writer loop running..."
+      log "Checking certificates..."
 
-      cp -Lf /certs/* /exports/tls-certificate/ 2>/dev/null || true
-
-      if [ ! -f "/exports/tls-certificate/tls.crt" ] || [ ! -f "/exports/tls-certificate/tls.key" ]; then
-        echo "Missing tls.crt or tls.key"
-        ls -l /exports/tls-certificate
-        sleep 3600
+      if ! mkdir -p "$DEST" || ! update_certs; then
+        log "ERROR: NFS certificate update failed. Retrying in 5 minutes." >&2
+        sleep "$RETRY_INTERVAL"
         continue
       fi
 
-      cat /exports/tls-certificate/tls.crt /exports/tls-certificate/tls.key > /exports/tls-certificate/server.pem
-      chmod 600 /exports/tls-certificate/server.pem
-
-      if [ -z "$EDGE_USER" ] || [ -z "$EDGE_HOST" ]; then
-        echo "EDGE_USER or EDGE_HOST not set"
-        env | grep EDGE || true
-        sleep 3600
+      if ! sync_edgerouter; then
+        log "ERROR: EdgeRouter sync failed. Retrying in 5 minutes." >&2
+        sleep "$RETRY_INTERVAL"
         continue
       fi
 
-      NEWSUM=$(sha256sum /exports/tls-certificate/server.pem | awk '{print $1}')
-      OLDSUM=""
-      [ -f /exports/tls-certificate/.server.pem.sha256 ] && OLDSUM=$(cat /exports/tls-certificate/.server.pem.sha256)
-
-      if [ "$NEWSUM" != "$OLDSUM" ]; then
-        echo "Certificate changed, syncing to EdgeRouter..."
-        echo "Target: $EDGE_USER@$EDGE_HOST"
-
-        ssh -i /root/.ssh/id_ed25519 \
-          -o StrictHostKeyChecking=no \
-          "$EDGE_USER@$EDGE_HOST" \
-          "cat > /tmp/server.pem && \
-          sudo mv /tmp/server.pem /config/auth/certificates/server.pem && \
-          sudo chmod 600 /config/auth/certificates/server.pem" \
-          < /exports/tls-certificate/server.pem
-
-        echo "$NEWSUM" > /exports/tls-certificate/.server.pem.sha256
-      else
-        echo "Certificate unchanged."
-      fi
-
-      sleep 3600
+      log "Certificate sync complete. Sleeping for 1 hour."
+      sleep "$INTERVAL"
     done
