@@ -99,7 +99,8 @@ data:
          tmp=$(mktemp /tmp/server.pem.XXXXXX) &&
          cat > "$tmp" &&
          sudo -n mv "$tmp" /config/auth/certificates/server.pem &&
-         sudo -n chmod 600 /config/auth/certificates/server.pem' \
+         sudo -n chmod 600 /config/auth/certificates/server.pem &&
+         sudo -n service lighttpd restart' \
         < "$DEST/server.pem" || return 1
 
       echo "$NEWSUM" > "$DEST/.server.pem.sha256" || return 1
