@@ -86,6 +86,7 @@ data:
       log "Certificate changed. Syncing to EdgeRouter..."
 
       ssh -i /root/.ssh/id_ed25519 \
+        -o UserKnownHostsFile=/root/.ssh/known_hosts \
         -o StrictHostKeyChecking=no \
         -o BatchMode=yes \
         -o ConnectTimeout=15 \
