@@ -43,7 +43,7 @@ Cons:
 
 ### Authentik
 
-I didn't try this in my homelab. It look like the best option for me, exluding resource usage.
+I didn't try this in my homelab. It looked like the best option for me, exluding resource usage.
 
 The ONLY reason I didn't choose it:
 
@@ -55,12 +55,8 @@ I had problems configuring Grafana with both Casdoor and Authelia.
 Most likely user error :).
 
 I find some of the UI unintuitive and see issues where you delete items in the wrong order and need to clean up manually in the database.
-I am not leverage the full might of the permissions engine, it's overkill for my usecases.
+I am not leveraging the full power of the permissions engine, it's overkill for my usecases.
 I've also leveraged OAuth2-Proxy for securing non-Oidc applications and services.
-
-#### Usefull Links
-
-[Grafana and Casdoor](https://casdoor.org/docs/integration/go/grafana/)
 
 Pros:
 
@@ -77,9 +73,13 @@ Cons:
 - Powerful Casbin permission engine overcomplicates my simple usecases.
 - Need to use external OAuth2-Proxy for non-OIDC applications.
 
+#### Useful Links Authentication
+
+[Grafana and Casdoor](https://casdoor.org/docs/integration/go/grafana/)
+
 ### Dex
 
-I tried Dex. Awsome and lightweight. Installed LLDAP to give run as user store.
+I tried Dex. Awsome and lightweight. Installed LDAP to give run as user store.
 
 Pros:
 
@@ -90,7 +90,7 @@ Pros:
 
 Cons:
 
-- Cannot manager roles permissions need to be managed in applications.
+- Cannot manage roles permissions need to be managed in applications.
 - Cannot merge roles permissions from LDAP.
 
 ### Keycloak
