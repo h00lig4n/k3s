@@ -27,7 +27,7 @@ Network policy, connected to namespaces.
 
 ### Hardware setup
 
-[Control Plane]("/_setup/control-plane/README.md")
+[Control Plane](./_setup/control-plane/README.md)
 
 ## Installed Kubernetes Components
 
@@ -35,7 +35,7 @@ The following list services and items installed in the cluster.
 
 ### AI
 
-Refer to [/ai/README.md]
+Refer to [AI setup](./ai/README.md).
 
 ### Argo CD
 
@@ -49,7 +49,7 @@ kubectl create namespace argocd
 kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
 ```
 
-Applications are stored in /argocd-apps
+Applications are stored in `argocd/apps`.
 
 - Base is stored in this repo
 - Overlays are stored in a private repo.
@@ -159,9 +159,17 @@ Separate debian linux server hosting:
 
 ### NFS Installation
 
-  1. kubectl create namespace external-storage
-  2. Deploy to /var/lib/rancher/k3s/server/manifests/nfs.yaml from nfs/nfs.yaml
-  3. Deploy to /var/lib/rancher/k3s/server/manifests/nfs.yaml from nfs/nfs-slow.yaml
+1. Create the namespace:
+
+   ```bash
+   kubectl create namespace external-storage
+   ```
+
+2. Deploy both the `nfs` and `nfs-slow` storage provisioners:
+
+   ```bash
+   kubectl apply -f nfs/nfs.yaml
+   ```
   
 ## Hosted Resources (Images)
 
@@ -218,7 +226,7 @@ Links:
   
 HACS needs to be manually installed.
 
-1. Shell into the container: ```kubectl exec --stdin --tty hass-8869787cd-jtxtb -n hass  -- /bin/sh```.
+1. Shell into the container: ```kubectl exec --stdin --tty hass-pod-name -n hass  -- /bin/sh```.
 2. Run ```wget -O - https://get.hacs.xyz | bash -``` to download HACS.
 3. Restart Home Assistant.
 4. Clear browser cache and open Home Assistant.
