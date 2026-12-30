@@ -151,7 +151,7 @@ data:
             icon: sh-traefik.svg
             widget:
               type: traefik
-              url: http://traefik.kube-system.svc.cluster.local:8080
+              url: "https://traefik.{{HOMEPAGE_VAR_BASE_DOMAIN}/api/overview"
         - Unifi:
             href: "https://unifi.{{HOMEPAGE_VAR_BASE_DOMAIN}}"
             description: Unifi Network
