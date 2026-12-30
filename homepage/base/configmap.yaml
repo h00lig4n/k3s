@@ -146,7 +146,7 @@ data:
              description: Prometheus Monitoring
              icon: sh-prometheus.svg 
         - Traefik:
-            href: "https://traefik.{{HOMEPAGE_VAR_BASE_DOMAIN}}"
+            href: "https://traefik.{{HOMEPAGE_VAR_BASE_DOMAIN}}/dashboard"
             description: Ingress Controller
             icon: sh-traefik.svg
             widget:
