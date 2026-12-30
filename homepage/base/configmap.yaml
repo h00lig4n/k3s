@@ -144,6 +144,7 @@ data:
               type: portainer
               url: "https://portainer.{{HOMEPAGE_VAR_BASE_DOMAIN}}"
               key: "{{HOMEPAGE_VAR_PORTAINER_TOKEN}}"
+              env: 1
         - Prometheus:
              description: Prometheus Monitoring
              icon: sh-prometheus.svg 
