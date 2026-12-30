@@ -41,6 +41,7 @@ data:
           icon: sh-docker.svg
           namespace: default
           app: container-registry
+          podSelector: app=container-registry
       - Postgresql:
             href: "https://sql.{{HOMEPAGE_VAR_BASE_DOMAIN}}"
             description: SQL Database
@@ -120,6 +121,7 @@ data:
             icon: sh-casdoor.png
             namespace: auth
             app: casdoor
+            podSelector: app=casdoor
         - Edge Router 4:
              href: "https://gateway.{{HOMEPAGE_VAR_BASE_DOMAIN}}"
              description: Edge Router
