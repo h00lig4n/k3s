@@ -146,12 +146,12 @@ data:
              description: Prometheus Monitoring
              icon: sh-prometheus.svg 
         - Traefik:
-            href: "https://traefik.{{HOMEPAGE_VAR_BASE_DOMAIN}}/dashboard"
+            href: "https://traefik.{{HOMEPAGE_VAR_BASE_DOMAIN}}/dashboard/"
             description: Ingress Controller
             icon: sh-traefik.svg
             widget:
               type: traefik
-              url: "https://traefik.{{HOMEPAGE_VAR_BASE_DOMAIN}/api/overview"
+              url: "https://traefik.{{HOMEPAGE_VAR_BASE_DOMAIN}"
         - Unifi:
             href: "https://unifi.{{HOMEPAGE_VAR_BASE_DOMAIN}}"
             description: Unifi Network
