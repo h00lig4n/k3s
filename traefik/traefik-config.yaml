@@ -15,9 +15,15 @@ spec:
     api:
       insecure: true
       dashboard: true
+    service:
+      additionalServices:
+        internal:
+          spec:
+            type: ClusterIP
     ports:
       traefik:
         expose: false
+        internal: true
       metrics:
         port: 9100
         expose:
